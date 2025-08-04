@@ -1,0 +1,25 @@
+import 'package:opentool_dart/opentool_dart.dart';
+import '../bin/opentool_server_pty.dart';
+
+Future<void> main() async {
+  Client client = OpenToolClient(port: PORT, apiKey: "bb31b6a6-1fda-4214-8cd6-b1403842070c");
+
+  // Check Version
+  Version version = await client.version();
+  print(version.toJson());
+
+  // Call Tool
+  Map<String, dynamic> arguments1 = {"cmd": "pwd", "args": [""]};
+  FunctionCall functionCall1 = FunctionCall(id: "callId-1", name: "CommandLine", arguments: arguments1);
+  ToolReturn toolReturn1 = await client.call(functionCall1);
+  print(toolReturn1.toJson());
+
+  Map<String, dynamic> arguments2 = {"cmd": "ls", "args": ["a"]};
+  FunctionCall functionCall2 = FunctionCall(id: "callId-2", name: "CommandLine", arguments: arguments2);
+  ToolReturn toolReturn2 = await client.call(functionCall2);
+  print(toolReturn2.toJson());
+
+  // Load OpenTool
+  OpenTool? openTool = await client.load();
+  print(openTool?.toJson());
+}
