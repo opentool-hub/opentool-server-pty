@@ -22,5 +22,5 @@ dart compile exe bin/opentool_server_pty.dart -o build/pty
 
 ## 示例
 
-1. 拉起OpenTool Server，也即运行 `bin/pty.dart`
+1. 拉起OpenTool Server，也即运行 `bin/opentool_server_pty.dart`
 2. 运行 `example/client.dart`

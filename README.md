@@ -22,5 +22,5 @@ dart compile exe bin/opentool_server_pty.dart -o build/pty
 
 ## Example
 
-1. Launch the OpenTool Server by running `bin/pty.dart`
+1. Launch the OpenTool Server by running `bin/opentool_server_pty.dart`
 2. Run `example/client.dart`
