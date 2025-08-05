@@ -78,6 +78,6 @@ void _printHelp(ArgParser parser) {
 
 Future<void> startPtyTool({required String version, required int port, List<String>? apiKeys}) async {
   Tool tool = PtyTool();
-  Server server = OpenToolServer(tool, "1.0.0", port: port, apiKeys: ["6621c8a3-2110-4e6a-9d62-70ccd467e789", "bb31b6a6-1fda-4214-8cd6-b1403842070c"]);
+  Server server = OpenToolServer(tool, version, port: port, apiKeys: apiKeys);
   await server.start();
 }
