@@ -1,12 +1,11 @@
 import 'dart:io';
-
 import 'package:args/args.dart';
 import 'package:opentool_dart/opentool_dart.dart';
 import 'package:pty_tool/pty_tool.dart';
 
-String CMD = "pty";
-String defaultVersion = "1.0.0";
 const String TOOL_NAME = "PTY";
+const String CMD = "pty";
+String defaultVersion = "1.0.0";
 const int TOOL_PORT = 9639;
 
 void main(List<String> arguments) async {
