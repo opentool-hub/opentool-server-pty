@@ -12,7 +12,7 @@ class PtyTool extends Tool {
     try {
       if (name == "CommandLine") {
         if (!_started) {
-          await _shellTool.start();
+          await _shellTool.init();
           _started = true;
         }
 
@@ -21,8 +21,19 @@ class PtyTool extends Tool {
         }
 
         final String cmd = arguments['cmd'];
-        final PtyResult ptyResult = await _shellTool.runCommand(cmd);
-        return ptyResult.toJson();
+        final List<dynamic> args = arguments['args'];
+        String argsStr = "";
+        args.forEach((arg){
+          argsStr = argsStr + " " + arg;
+        });
+
+        if(cmd.toLowerCase() == "cd") {
+          String path = _shellTool.changeDirectory(argsStr.trim());
+          return PtyResult(path, "", 0).toJson();
+        } else {
+          final PtyResult ptyResult = await _shellTool.runCommand("$cmd$argsStr");
+          return ptyResult.toJson();
+        }
       }
       return FunctionNotSupportedException(functionName: name).toJson();
     } catch (e) {
@@ -42,7 +53,7 @@ class PtyTool extends Tool {
           parameters: [
             Parameter(
                 name: "cmd",
-                description: "List of arguments passed to the command.",
+                description: "Command.",
                 schema: Schema(type: "array", items: Schema(type: "string")),
                 required: false
             ),

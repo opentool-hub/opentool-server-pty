@@ -9,15 +9,20 @@ Future<void> main() async {
   print(version.toJson());
 
   // Call Tool
-  Map<String, dynamic> arguments1 = {"cmd": "pwd", "args": [""]};
+  Map<String, dynamic> arguments1 = {"cmd": "dir", "args": []};
   FunctionCall functionCall1 = FunctionCall(id: "callId-1", name: "CommandLine", arguments: arguments1);
   ToolReturn toolReturn1 = await client.call(functionCall1);
   print(toolReturn1.toJson());
 
-  Map<String, dynamic> arguments2 = {"cmd": "ls", "args": ["a"]};
+  Map<String, dynamic> arguments2 = {"cmd": "cd", "args": [".."]};
   FunctionCall functionCall2 = FunctionCall(id: "callId-2", name: "CommandLine", arguments: arguments2);
   ToolReturn toolReturn2 = await client.call(functionCall2);
   print(toolReturn2.toJson());
+
+  Map<String, dynamic> arguments3 = {"cmd": "dir", "args": []};
+  FunctionCall functionCall3 = FunctionCall(id: "callId-3", name: "CommandLine", arguments: arguments3);
+  ToolReturn toolReturn3 = await client.call(functionCall3);
+  print(toolReturn3.toJson());
 
   // Load OpenTool
   OpenTool? openTool = await client.load();

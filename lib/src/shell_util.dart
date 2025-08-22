@@ -1,102 +1,59 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 import 'model.dart';
+import 'package:process_run/shell.dart';
+import 'utils.dart';
 
 class ShellUtil {
-  late Process _shell;
-  late IOSink _stdin;
-  final _stdoutBuffer = StringBuffer();
-  final _stderrBuffer = StringBuffer();
+  late Shell _shell;
 
-  late StreamSubscription<String> _stdoutSub;
-  late StreamSubscription<String> _stderrSub;
-
-  final Completer<void> _ready = Completer<void>();
-
-  Timer? _idleTimer;
-  Duration idleTimeout;
-
-  // Mark for command completion
-  Completer<void>? _currentMarkerCompleter;
-  String? _currentMarker;
-
-  ShellUtil({this.idleTimeout = const Duration(minutes: 5)});
-
-  Future<void> start() async {
-    _shell = await Process.start(
-      'bash',
-      ['--noprofile', '--norc'],
-      runInShell: true,
-      mode: ProcessStartMode.detachedWithStdio,
+  /// Initial, optional Path and ENV
+  Future<void> init({String? workingDirectory, Map<String, String>? environment}) async {
+    _shell = Shell(
+      workingDirectory: workingDirectory,
+      environment: environment,
+      verbose: false, // true for DEBUG
     );
-
-    _stdin = _shell.stdin;
-
-    // listen 1st
-    _stdoutSub = _shell.stdout
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
-        .listen((line) {
-      if (_currentMarker != null && line.trim() == _currentMarker) {
-        _currentMarkerCompleter?.complete();
-        _currentMarker = null;
-        _currentMarkerCompleter = null;
-      } else {
-        _stdoutBuffer.writeln(line);
-      }
-    });
-
-    // listen stderr
-    _stderrSub = _shell.stderr
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
-        .listen((line) {
-      _stderrBuffer.writeln(line);
-    });
-
-    _resetIdleTimer();
-    _ready.complete();
   }
 
+  /// Run Single Command
   Future<PtyResult> runCommand(String command) async {
-    await _ready.future;
+    try {
+      log("PTY_TOOL", "runCommand", command);
+      var results = await _shell.run(command);
 
-    _stdoutBuffer.clear();
-    _stderrBuffer.clear();
+      final stdoutStr = results.map((r) => r.stdout.toString().trim()).join("\n");
+      final stderrStr = results.map((r) => r.stderr.toString().trim()).join("\n");
 
-    final marker = '__END__${DateTime.now().millisecondsSinceEpoch}__';
-    _stdin.writeln('$command; echo $marker >&1');
-
-    _resetIdleTimer(); // reset timer
-
-    await _waitForMarker(marker);
-
-    return PtyResult(
-      _stdoutBuffer.toString().replaceAll('$marker\n', '').trim(),
-      _stderrBuffer.toString().trim(),
-      0,
-    );
+      return PtyResult(stdoutStr, stderrStr, 0);
+    } catch (e) {
+      return PtyResult("", "Run Failure: $e", 1);
+    }
   }
 
-  void _resetIdleTimer() {
-    _idleTimer?.cancel();
-    _idleTimer = Timer(idleTimeout, () {
-      dispose(); // Timeout then EXIT
-    });
+  String changeDirectory(String path) {
+    log("PTY_TOOL", "changeDirectory", "path: $path");
+    _shell = _shell.pushd(path);
+    return _shell.path;
   }
 
-  Future<void> _waitForMarker(String marker) async {
-    _currentMarkerCompleter = Completer<void>();
-    _currentMarker = marker;
-    return _currentMarkerCompleter!.future;
+  /// Run MultiLine Commands
+  Future<PtyResult> runScript(String script) async {
+    try {
+      var results = await _shell.run(script);
+
+      final stdoutStr = results.map((r) => r.stdout.toString().trim()).join("\n");
+      final stderrStr = results.map((r) => r.stderr.toString().trim()).join("\n");
+
+      return PtyResult(stdoutStr, stderrStr, 0);
+    } catch (e) {
+      return PtyResult("", "Script Failure: $e", 1);
+    }
   }
 
+  /// Release shell
   Future<void> dispose() async {
-    _idleTimer?.cancel();
-    _stdin.writeln('exit');
-    await _stdoutSub.cancel();
-    await _stderrSub.cancel();
-    _shell.kill();
+    try {
+      await _shell.kill();
+    } catch (_) {}
   }
 }
