@@ -17,3 +17,11 @@ Map<String, dynamic> _$PtyResultToJson(PtyResult instance) => <String, dynamic>{
   'error': instance.error,
   'exitCode': instance.exitCode,
 };
+
+OSInfo _$OSInfoFromJson(Map<String, dynamic> json) =>
+    OSInfo(json['name'] as String, json['version'] as String);
+
+Map<String, dynamic> _$OSInfoToJson(OSInfo instance) => <String, dynamic>{
+  'name': instance.name,
+  'version': instance.version,
+};

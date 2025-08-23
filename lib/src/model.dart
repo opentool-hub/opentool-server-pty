@@ -13,3 +13,23 @@ class PtyResult {
 
   Map<String, dynamic> toJson() => _$PtyResultToJson(this);
 }
+
+class OSName {
+  static const String WINDOWS = "windows";
+  static const String MACOS = "macos";
+  static const String LINUX = "linux";
+  static const String IOS = "ios";
+  static const String ANDROID = "android";
+  static const String FUCHSIA = "fuchsia";
+}
+
+@JsonSerializable(explicitToJson: true, includeIfNull: false)
+class OSInfo {
+  final String name;
+  final String version;
+  OSInfo(this.name, this.version);
+
+  factory OSInfo.fromJson(Map<String, dynamic> json) => _$OSInfoFromJson(json);
+
+  Map<String, dynamic> toJson() => _$OSInfoToJson(this);
+}

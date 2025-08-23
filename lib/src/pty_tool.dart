@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:opentool_dart/opentool_dart.dart';
 import 'model.dart';
 import 'shell_util.dart';
@@ -34,7 +36,10 @@ class PtyTool extends Tool {
           final PtyResult ptyResult = await _shellTool.runCommand("$cmd$argsStr");
           return ptyResult.toJson();
         }
+      } else if(name == "GetOSInfo") {
+        return OSInfo(Platform.operatingSystem, Platform.operatingSystemVersion).toJson();
       }
+
       return FunctionNotSupportedException(functionName: name).toJson();
     } catch (e) {
       return ToolBreakException(e.toString()).toJson();
@@ -48,6 +53,22 @@ class PtyTool extends Tool {
       info: Info(title: "pty", version: "1.0.0", description: "pty tool for running terminal commands"),
       functions: [
         FunctionModel(
+          name: "GetOSInfo",
+          description: "Get OS Info of the PTY.",
+          parameters: [],
+          return_: Return(
+            name: "OSInfo",
+            description: "OS Info",
+            schema: Schema(
+              type: "object",
+              properties: {
+                "name": Schema(type: "string", description: "OS Name"),
+                "version": Schema(type: "string", description: "OS Version")
+              }
+            )
+          ),
+        ),
+        FunctionModel(
           name: "CommandLine",
           description: "The executable or shell command to run.",
           parameters: [
@@ -58,10 +79,10 @@ class PtyTool extends Tool {
                 required: false
             ),
             Parameter(
-              name: "args",
-              description: "List of arguments passed to the command.",
-              schema: Schema(type: "array", items: Schema(type: "string")),
-              required: false
+                name: "args",
+                description: "List of arguments passed to the command.",
+                schema: Schema(type: "array", items: Schema(type: "string")),
+                required: false
             ),
           ],
         ),
