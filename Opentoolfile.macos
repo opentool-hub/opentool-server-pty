@@ -1,0 +1,7 @@
+RUN npm ci
+RUN npm run build
+RUN bash scripts/bundle-node-macos.sh
+
+WORKDIR build
+ENTRYPOINT ["./node"]
+CMD ["dist/index.js"]

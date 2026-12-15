@@ -1,0 +1,7 @@
+RUN npm ci
+RUN npm run build
+RUN node scripts/bundle-node-windows.js
+
+WORKDIR build
+ENTRYPOINT ["node"]
+CMD ["dist/index.js"]

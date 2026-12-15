@@ -1,0 +1,345 @@
+{
+  "opentool": "1.0.0",
+  "info": {
+    "title": "PTY Server",
+    "version": "0.2.1"
+  },
+  "functions": [
+    {
+      "name": "spawn",
+      "description": "Start a process in a pseudo terminal. The caller chooses the executable and arguments. An omitted cwd keeps the server's existing process.cwd() default; cwd in the response is absolute.",
+      "parameters": [
+        {
+          "name": "file",
+          "schema": { "type": "string" },
+          "description": "Executable to spawn, for example bash, zsh, node, or python.",
+          "required": true
+        },
+        {
+          "name": "args",
+          "schema": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "description": "Command arguments.",
+          "required": false
+        },
+        {
+          "name": "cwd",
+          "schema": { "type": "string" },
+          "description": "Working directory.",
+          "required": false
+        },
+        {
+          "name": "env",
+          "schema": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "description": "Additional environment variables.",
+          "required": false
+        },
+        {
+          "name": "name",
+          "schema": { "type": "string" },
+          "description": "Terminal name. Defaults to xterm-256color.",
+          "required": false
+        },
+        {
+          "name": "cols",
+          "schema": { "type": "integer" },
+          "description": "Terminal column count. Defaults to 80.",
+          "required": false
+        },
+        {
+          "name": "rows",
+          "schema": { "type": "integer" },
+          "description": "Terminal row count. Defaults to 24.",
+          "required": false
+        },
+        {
+          "name": "encoding",
+          "schema": { "type": "string" },
+          "description": "PTY output encoding. Defaults to UTF-8 when omitted.",
+          "required": false
+        },
+        {
+          "name": "handleFlowControl",
+          "schema": { "type": "boolean" },
+          "description": "Enable node-pty flow control.",
+          "required": false
+        }
+      ],
+      "return": {
+        "name": "session",
+        "schema": { "$ref": "#/schemas/SessionInfo" },
+        "description": "Created PTY session."
+      }
+    },
+    {
+      "name": "write",
+      "description": "Write input to a PTY session.",
+      "parameters": [
+        {
+          "name": "sessionId",
+          "schema": { "type": "string" },
+          "required": true
+        },
+        {
+          "name": "data",
+          "schema": { "type": "string" },
+          "required": true
+        }
+      ],
+      "return": {
+        "name": "session",
+        "schema": { "$ref": "#/schemas/SessionInfo" }
+      }
+    },
+    {
+      "name": "resize",
+      "description": "Resize a PTY session.",
+      "parameters": [
+        {
+          "name": "sessionId",
+          "schema": { "type": "string" },
+          "required": true
+        },
+        {
+          "name": "cols",
+          "schema": { "type": "integer" },
+          "required": true
+        },
+        {
+          "name": "rows",
+          "schema": { "type": "integer" },
+          "required": true
+        }
+      ],
+      "return": {
+        "name": "session",
+        "schema": { "$ref": "#/schemas/SessionInfo" }
+      }
+    },
+    {
+      "name": "kill",
+      "description": "Kill a PTY session.",
+      "parameters": [
+        {
+          "name": "sessionId",
+          "schema": { "type": "string" },
+          "required": true
+        },
+        {
+          "name": "signal",
+          "schema": { "type": "string" },
+          "description": "Optional signal, for example SIGTERM.",
+          "required": false
+        }
+      ],
+      "return": {
+        "name": "session",
+        "schema": { "$ref": "#/schemas/SessionInfo" }
+      }
+    },
+    {
+      "name": "get",
+      "description": "Get one PTY session.",
+      "parameters": [
+        {
+          "name": "sessionId",
+          "schema": { "type": "string" },
+          "required": true
+        }
+      ],
+      "return": {
+        "name": "session",
+        "schema": { "$ref": "#/schemas/SessionInfo" }
+      }
+    },
+    {
+      "name": "list",
+      "description": "List PTY sessions.",
+      "parameters": [],
+      "return": {
+        "name": "sessions",
+        "schema": {
+          "type": "array",
+          "items": { "$ref": "#/schemas/SessionInfo" }
+        }
+      }
+    },
+    {
+      "name": "read",
+      "description": "Read a bounded piece of buffered PTY output. If no output is available, wait up to waitMs. Use the returned cursor to continue reading; the process keeps running after timeout or output limit.",
+      "parameters": [
+        { "name": "sessionId", "schema": { "type": "string" }, "required": true },
+        { "name": "cursor", "schema": { "type": "integer" }, "description": "Cursor returned by the previous read; defaults to 0.", "required": false },
+        { "name": "waitMs", "schema": { "type": "integer" }, "description": "Maximum wait when no output is ready, clamped to 60000 ms. Defaults to 0.", "required": false },
+        { "name": "maxBytes", "schema": { "type": "integer" }, "description": "Maximum UTF-8 output bytes returned, clamped to 1 MiB. Defaults to 65536.", "required": false }
+      ],
+      "return": {
+        "name": "result",
+        "schema": { "$ref": "#/schemas/ReadResult" },
+        "description": "Buffered output, next cursor, truncation state, and session state."
+      }
+    },
+    {
+      "name": "attach",
+      "description": "Stream output events from an existing PTY session. Tool-level cancellation releases the subscription and leaves the process running. Optional waitMs bounds this stream call; omit it to keep the legacy wait-until-exit behavior.",
+      "parameters": [
+        {
+          "name": "sessionId",
+          "schema": { "type": "string" },
+          "required": true
+        },
+        {
+          "name": "replayBacklog",
+          "schema": { "type": "boolean" },
+          "description": "Replay recent buffered output. Defaults to true.",
+          "required": false
+        },
+        {
+          "name": "cursor",
+          "schema": { "type": "integer" },
+          "description": "Resume output after this cursor.",
+          "required": false
+        },
+        {
+          "name": "waitMs",
+          "schema": { "type": "integer" },
+          "description": "End this stream call after at most 60000 ms. Omit to wait until exit.",
+          "required": false
+        }
+      ],
+      "return": null,
+      "stream": {
+        "data": {
+          "name": "event",
+          "schema": { "$ref": "#/schemas/PtyEvent" },
+          "description": "PTY output or exit event."
+        }
+      }
+    },
+    {
+      "name": "spawnAndAttach",
+      "description": "Create a new PTY session and stream its output events.",
+      "parameters": [
+        {
+          "name": "file",
+          "schema": { "type": "string" },
+          "required": true
+        },
+        {
+          "name": "args",
+          "schema": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "required": false
+        },
+        {
+          "name": "cwd",
+          "schema": { "type": "string" },
+          "required": false
+        },
+        {
+          "name": "env",
+          "schema": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "required": false
+        },
+        {
+          "name": "cols",
+          "schema": { "type": "integer" },
+          "required": false
+        },
+        {
+          "name": "rows",
+          "schema": { "type": "integer" },
+          "required": false
+        },
+        {
+          "name": "name",
+          "schema": { "type": "string" },
+          "required": false
+        },
+        {
+          "name": "encoding",
+          "schema": { "type": "string" },
+          "description": "PTY output encoding. Defaults to UTF-8 when omitted.",
+          "required": false
+        },
+        {
+          "name": "handleFlowControl",
+          "schema": { "type": "boolean" },
+          "required": false
+        },
+        {
+          "name": "waitMs",
+          "schema": { "type": "integer" },
+          "description": "Bound this output stream call to at most 60000 ms.",
+          "required": false
+        }
+      ],
+      "return": null,
+      "stream": {
+        "data": {
+          "name": "event",
+          "schema": { "$ref": "#/schemas/PtyEvent" },
+          "description": "Session metadata, PTY output, or exit event."
+        }
+      }
+    }
+  ],
+  "schemas": {
+    "SessionInfo": {
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string" },
+        "pid": { "type": "integer" },
+        "process": { "type": "string" },
+        "file": { "type": "string" },
+        "args": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "cwd": { "type": "string" },
+        "cols": { "type": "integer" },
+        "rows": { "type": "integer" },
+        "createdAt": { "type": "string" },
+        "exited": { "type": "boolean" },
+        "exitCode": { "type": "integer" },
+        "signal": { "type": "integer" }
+      }
+    },
+    "PtyEvent": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "data": { "type": "string" },
+        "startCursor": { "type": "integer" },
+        "cursor": { "type": "integer" },
+        "exitCode": { "type": "integer" },
+        "signal": { "type": "integer" },
+        "reason": { "type": "string" }
+      }
+    },
+    "ReadResult": {
+      "type": "object",
+      "properties": {
+        "session": { "$ref": "#/schemas/SessionInfo" },
+        "output": { "type": "string" },
+        "cursor": { "type": "integer" },
+        "hasMore": { "type": "boolean" },
+        "truncated": { "type": "boolean" },
+        "lostBeforeCursor": { "type": "integer" },
+        "timedOut": { "type": "boolean" },
+        "closed": { "type": "boolean" }
+      }
+    }
+  }
+}

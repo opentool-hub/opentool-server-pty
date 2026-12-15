@@ -1,0 +1,7 @@
+RUN npm ci
+RUN npm run build
+RUN powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/bundle-node-windows.ps1
+
+WORKDIR build
+ENTRYPOINT ["./node.exe"]
+CMD ["dist/index.js"]
